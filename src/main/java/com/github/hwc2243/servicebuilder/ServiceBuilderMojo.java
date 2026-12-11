@@ -3,7 +3,6 @@ package com.github.hwc2243.servicebuilder;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,7 +33,10 @@ public class ServiceBuilderMojo extends AbstractMojo {
 	private List<Resource> resources;
 
 	@Parameter(property = "servicebuilder.buildType", required = false)
-	private List<String> buildType = Arrays.asList("all");
+	private String buildType = "server";
+
+	@Parameter(property = "servicebuilder.buildLang", required = false)
+	private String buildLang = "java";
 
 	@Parameter(property = "servicebuilder.clean", required = false, defaultValue = "false")
 	private boolean clean = false;
@@ -79,24 +81,14 @@ public class ServiceBuilderMojo extends AbstractMojo {
 		}
 
 		BuilderArgs args = BuilderArgs.builder()
-				.buildType(buildType.stream()
-						.map(type -> BuilderArgs.BuildType.valueOf(type.toUpperCase()))
-						.collect(Collectors.toList()))
+				.buildType(BuilderArgs.BuildType.valueOf(buildType.toUpperCase()))
+				.buildLang(BuilderArgs.BuildLang.valueOf(buildLang.toUpperCase()))
 				.clean(clean)
 				.jpaPackage(jpaPackage)
 				.outputDir(outputDir)
 				.replace(replace)
 				.serviceFile(serviceFile).build();
 		
-		/*
-		BuilderArgs args = new BuilderArgs();
-		args.setBuildType(buildType.stream()
-				.map(type -> BuilderArgs.BuildType.valueOf(type.toUpperCase()))
-				.collect(Collectors.toList()));
-		args.setOutputDir("src/main/java");
-		args.setServiceFile(serviceFile);
-		*/
-
 		getLog().info("Build-service");
 
 		try {
